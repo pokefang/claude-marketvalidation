@@ -566,6 +566,74 @@ function applyGlossary(){
   document.querySelectorAll('.tip').forEach(t=>{ const r=t.getBoundingClientRect(); if(r.left>innerWidth*0.6) t.classList.add('right'); });
 }
 applyGlossary();
+
+// Acronyms and jargon in running text. Every occurrence in prose gets a tooltip (not inside links, code, headings or existing tooltips).
+const ACRONYMS = {
+  'TAM':GLOSSARY['TAM'], 'SAM':GLOSSARY['SAM'], 'SOM':GLOSSARY['SOM'], 'MRR':GLOSSARY['MRR'], 'ARR':GLOSSARY['ARR'], 'CAC':GLOSSARY['CAC'],
+  'GTM':'Go-to-market: how the product reaches and converts its buyers (channels, pricing, sales motion).',
+  'AI':'Artificial intelligence; here usually a speech-to-text model or an LLM cleanup pass.',
+  'LLM':'Large language model, e.g. the model used for the optional text cleanup pass.',
+  'SOC 2':'A third-party audit report (AICPA) on a vendor\'s security controls. Type I = design at a point in time; Type II = operating over months. Enterprise buyers often require it.',
+  'SOC':'Service Organization Control, as in SOC 2: a third-party security audit report enterprise buyers often require.',
+  'BAA':'Business Associate Agreement: a HIPAA contract required when a vendor handles protected health information. On-device processing avoids needing one.',
+  'HIPAA':'US health-privacy law governing protected health information (PHI).',
+  'PHI':'Protected health information under HIPAA.',
+  'MDM':'Mobile device management: IT tooling (Jamf, Kandji, Intune) that pushes settings and policies to a fleet of laptops.',
+  'SSO':'Single sign-on (SAML or OIDC): lets employees log in with the company identity provider; a common enterprise checkbox.',
+  'ZDR':'Zero data retention: the vendor keeps no copy of your inputs after processing.',
+  'WER':'Word error rate: the share of words a speech recognizer gets wrong; lower is better.',
+  'ACV':'Annual contract value: yearly revenue from one customer.',
+  'ARPU':'Average revenue per user.',
+  'LTV':'Lifetime value: total revenue expected from one customer before they churn.',
+  'SEO':'Search engine optimisation: winning traffic from search results.',
+  'HN':'Hacker News: a developer-heavy news site; a front-page post drives 10K to 30K visits.',
+  'PH':'Product Hunt: a launch site for new products.',
+  'MSP':'Managed service provider: an outsourced IT firm that buys and configures software for small businesses.',
+  'GA':'General availability: the public launch, after early access.',
+  'YC':'Y Combinator, a startup accelerator.',
+  'IP':'Intellectual property.',
+  'BLS':'US Bureau of Labor Statistics.',
+  'ABA':'American Bar Association.',
+  'APA':'American Psychological Association.',
+  'AICPA':'American Institute of CPAs (accountants).',
+  'CPA':'Certified public accountant.',
+  'CAGR':'Compound annual growth rate.',
+  'NAICS':'North American Industry Classification System: the US Census industry codes.',
+  'SUSB':'Census Statistics of US Businesses: firm and employee counts by industry and size.',
+  'IDC':'International Data Corporation, a market research firm.',
+  'ONS':'UK Office for National Statistics.',
+  'ABS':'Australian Bureau of Statistics.',
+  'ISO 27001':'International information-security management certification.',
+  'E&O':'Errors and omissions insurance (professional liability).',
+  'B2B':'Business to business.',
+  'PLG':'Product-led growth: the product itself drives acquisition and expansion.',
+  'UGC':'User-generated content.',
+  'API':'Application programming interface.',
+  'AWS':'Amazon Web Services, a cloud provider.',
+  'CDN':'Content delivery network.',
+  'CI':'Continuous integration: automated build and test.',
+  'UX':'User experience.',
+  'UI':'User interface.',
+  'OS':'Operating system.',
+  'RSI':'Repetitive strain injury.',
+  'WWDC':'Apple\'s annual developer conference, where macOS features are announced.',
+  'GAI':'Generative AI.',
+  'USD':'US dollars.',
+  'EUR':'Euros.',
+  'ARPA':'Average revenue per account.',
+};
+function applyAcronyms(){
+  const keys=Object.keys(ACRONYMS).sort((a,b)=>b.length-a.length);
+  const re=new RegExp('(^|[^A-Za-z0-9])('+keys.map(k=>k.replace(/[.*+?^${}()|[\]\\&]/g,'\\$&')).join('|')+')(?![A-Za-z0-9])','g');
+  const skip=new Set(['A','CODE','SCRIPT','STYLE','SVG','H1','H2','BUTTON','INPUT','LABEL']);
+  const walker=document.createTreeWalker(document.querySelector('main'),NodeFilter.SHOW_TEXT,{acceptNode(n){ let e=n.parentElement; while(e){ if(skip.has(e.tagName)||e.classList.contains('tip')||e.classList.contains('kicker')||e.id==='srclist') return NodeFilter.FILTER_REJECT; if(e.tagName==='MAIN') break; e=e.parentElement; } return re.test(n.nodeValue)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT; }});
+  const nodes=[]; while(walker.nextNode()) nodes.push(walker.currentNode);
+  nodes.forEach(n=>{ const frag=document.createDocumentFragment(); let last=0; const txt=n.nodeValue; re.lastIndex=0; let m;
+    while((m=re.exec(txt))){ const start=m.index+m[1].length; frag.appendChild(document.createTextNode(txt.slice(last,start))); const sp=document.createElement('span'); sp.className='tip'; sp.tabIndex=0; sp.dataset.tip=ACRONYMS[m[2]]; sp.textContent=m[2]; frag.appendChild(sp); last=start+m[2].length; }
+    frag.appendChild(document.createTextNode(txt.slice(last))); n.parentNode.replaceChild(frag,n); });
+  document.querySelectorAll('.tip').forEach(t=>{ const r=t.getBoundingClientRect(); if(r.left>innerWidth*0.6) t.classList.add('right'); });
+}
+applyAcronyms();
 new ResizeObserver(()=>fitTables()).observe(document.querySelector('main'));
 
 const links=[...document.querySelectorAll('nav a')];
