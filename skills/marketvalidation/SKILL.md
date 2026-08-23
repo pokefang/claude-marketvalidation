@@ -81,6 +81,13 @@ and WebFetch. Use the prompt templates in `references/report-structure.md` (sect
    industry associations, platform install bases, app store or developer counts), by
    segment and geography, plus adoption signals and the competitive price median.
 
+Fallback: if the Agent tool is unavailable or subagents cannot be spawned (some
+environments, for example Claude Cowork, limit dynamic subagents), run the same four
+prompts yourself, one bucket at a time, using WebSearch and WebFetch directly, and save
+each bucket's findings before starting the next. The output is identical; it just takes
+longer. If WebSearch is unavailable entirely, stop and tell the user the report cannot
+be evidence-backed in this environment rather than writing one from memory.
+
 Rules: every fact with a URL and access date; primary sources preferred; third-party
 revenue estimates (getlatka, tracxn and similar) labelled estimates; disagreements
 between sources recorded, not averaged away.
@@ -203,7 +210,7 @@ index.html rules (the template already satisfies the structural ones):
 
 ## Phase 9: Verify, then report
 
-1. Open index.html in the browser preview (or at minimum: no console errors, sliders
+1. Open index.html in the browser preview if one is available (or at minimum: no console errors, sliders
    recompute KPIs and rings, toggles work, risk cells open, scenario table renders,
    nav links scroll, no horizontal overflow at 375px). Syntax-check the script.
 2. Re-read the executive summary and every h2 headline against the anti-sycophancy
