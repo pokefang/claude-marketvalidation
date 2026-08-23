@@ -1,0 +1,20 @@
+{
+  "name": "pokefang",
+  "owner": { "name": "pokefang", "url": "https://github.com/pokefang" },
+  "metadata": {
+    "description": "Skills by pokefang for Claude Code.",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "marketvalidation",
+      "source": "./",
+      "description": "Evidence-first market validation report for any product idea or repo: TAM/SAM/SOM, competition, positioning, GTM, business model, risks, roadmap.",
+      "version": "1.0.0",
+      "author": { "name": "pokefang" },
+      "license": "MIT",
+      "category": "productivity",
+      "tags": ["market-research", "startup", "go-to-market", "business-model"]
+    }
+  ]
+}

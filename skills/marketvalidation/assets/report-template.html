@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<!-- Template for /marketvalidation. Replace every {{PLACEHOLDER}}, fill MODEL / FIN / COMPETITORS / RISKS / SOURCES in the script, delete these comments. Keep the CSS and JS unless the project has a brand palette; if it does, swap only the tokens in :root. -->
+<title>{{PROJECT_NAME}}: Market Validation</title>
+<style>
+  /* Tokens: neutral light palette. If the project has a brand palette, swap these values (bg, card, fg, muted, line, accent, and the tam/sam/som tints derived from accent). */
+  :root {
+    --bg:#faf9f7; --card:#ffffff; --fg:#0f0e0c; --muted:#5f5b55; --faint:#726e69;
+    --line:#e9e6e1; --line-strong:#dcd8d2; --accent:#e8481f; --accent-fg:#ffffff;
+    --warn:#b43a14; --ok:#2f6f3e;
+    --tam:#f3d9cf; --sam:#f0a389; --som:#e8481f;
+    --radius:10px; --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+    --shadow:0 1px 2px rgba(15,14,12,.05),0 1px 3px rgba(15,14,12,.06);
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.6 var(--font); -webkit-font-smoothing:antialiased; }
+  .layout { display:grid; grid-template-columns:232px minmax(0,1fr); min-height:100vh; }
+  nav { position:sticky; top:0; height:100vh; overflow:auto; border-right:1px solid var(--line); padding:24px 14px; background:var(--bg); }
+  nav .brand { display:flex; align-items:center; gap:8px; font-weight:600; font-size:15px; padding:0 8px 14px; letter-spacing:-0.01em; }
+  nav .brand i { width:8px; height:8px; border-radius:50%; background:var(--accent); display:inline-block; }
+  nav a { display:block; color:var(--muted); text-decoration:none; padding:7px 10px; border-radius:8px; font-size:13.5px; font-weight:500; white-space:nowrap; transition:background .15s,color .15s; }
+  nav a:hover { color:var(--fg); background:color-mix(in srgb,var(--fg) 5%,transparent); }
+  nav a.active { color:var(--fg); background:color-mix(in srgb,var(--fg) 7%,transparent); }
+  main { padding:clamp(24px,4vw,56px) clamp(16px,4vw,40px) 96px; max-width:calc(80ch + 2*clamp(16px,4vw,40px)); min-width:0; width:100%; margin:0 auto; justify-self:center; }
+  h1 { font-size:clamp(26px,4vw,36px); line-height:1.15; margin:0 0 10px; letter-spacing:-0.02em; font-weight:600; }
+  h2 { font-size:clamp(20px,2.6vw,24px); margin:64px 0 16px; padding-top:28px; border-top:1px solid var(--line); letter-spacing:-0.015em; font-weight:600; scroll-margin-top:72px; }
+  h2 .kicker { display:block; font-size:11.5px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--accent); margin-bottom:6px; }
+  .lede { font-size:17px; line-height:1.5; color:var(--muted); margin:6px 0 10px; }
+  .takeaway { margin:24px 0 0; padding:14px 18px; border-radius:var(--radius); background:color-mix(in srgb,var(--accent) 6%,var(--card)); border:1px solid color-mix(in srgb,var(--accent) 30%,var(--line)); font-size:14.5px; line-height:1.55; }
+  .takeaway .tk { display:block; font-size:11px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--accent); margin-bottom:4px; }
+  h3 { font-size:17px; margin:30px 0 8px; font-weight:600; letter-spacing:-0.01em; }
+  h4 { font-size:13px; margin:22px 0 8px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); font-weight:600; }
+  p, li { max-width:none; }
+  a { color:var(--accent); }
+  code { font-family:var(--mono); }
+  .verdict { border:1px solid var(--line); border-left:3px solid var(--accent); padding:14px 18px; background:var(--card); border-radius:var(--radius); font-weight:500; box-shadow:var(--shadow); }
+  .kpis { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin:20px 0; }
+  .kpi { background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:16px 18px; box-shadow:var(--shadow); min-width:0; }
+  .kpi .l { font-size:11.5px; text-transform:uppercase; letter-spacing:.07em; color:var(--muted); font-weight:600; }
+  .kpi .v { font-size:clamp(22px,3vw,28px); font-weight:600; letter-spacing:-0.02em; margin:4px 0 2px; font-variant-numeric:tabular-nums; }
+  .kpi .s { font-size:12.5px; color:var(--faint); }
+  .tablewrap { overflow-x:auto; border:1px solid var(--line); border-radius:var(--radius); margin:12px 0; background:var(--card); box-shadow:var(--shadow); -webkit-overflow-scrolling:touch; }
+  table { border-collapse:collapse; width:100%; font-size:13.5px; }
+  th, td { text-align:left; padding:10px 12px; border-bottom:1px solid var(--line); vertical-align:top; }
+  tr:last-child td { border-bottom:0; }
+  th { background:color-mix(in srgb,var(--fg) 3%,var(--card)); font-weight:600; color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.05em; }
+  /* Stacked tables: applied by JS when a table is wider than its container. Each row becomes a card, each cell shows its column header. */
+  .tablewrap.stack table, .tablewrap.stack tbody, .tablewrap.stack tr, .tablewrap.stack td { display:block; width:100%; }
+  .tablewrap.stack thead, .tablewrap.stack tr.hdr { display:none; }
+  .tablewrap.stack tr { padding:6px 0; border-bottom:1px solid var(--line); }
+  .tablewrap.stack tr:last-child { border-bottom:0; }
+  .tablewrap.stack td { display:block; border:0; padding:6px 14px; text-align:left; white-space:normal; }
+  .tablewrap.stack td::before { content:attr(data-label); display:block; font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin-bottom:1px; }
+  .tablewrap.stack td:empty { display:none; }
+  .tablewrap.stack tr { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:0 6px; padding:8px 0 10px; background:var(--card); }
+  .tablewrap.stack td:first-child, .tablewrap.stack td.wide { grid-column:1 / -1; }
+  .tablewrap.stack tr:nth-child(even) { background:color-mix(in srgb,var(--fg) 2%,var(--card)); }
+  .tablewrap.stack td.n { text-align:left; font-variant-numeric:tabular-nums; }
+  .tablewrap.stack td:first-child { font-weight:600; font-size:14.5px; }
+  .tablewrap.stack td:first-child::before { display:none; }
+
+  td.n { text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; }
+  .diagram { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:20px; align-items:start; }
+  .panel { background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:18px; box-shadow:var(--shadow); min-width:0; }
+  .ring { cursor:pointer; transition:opacity .15s; stroke:var(--card); stroke-width:1.5; }
+  .ring.dim { opacity:.4; }
+  .controls label { display:flex; justify-content:space-between; gap:8px; font-size:13px; margin:14px 0 4px; color:var(--muted); }
+  .controls label strong { color:var(--fg); font-variant-numeric:tabular-nums; }
+  .controls input[type=range] { width:100%; accent-color:var(--accent); margin:0; }
+  .seg { display:inline-flex; background:color-mix(in srgb,var(--fg) 5%,transparent); border-radius:8px; padding:3px; margin:0 8px 10px 0; }
+  .seg button { background:transparent; color:var(--muted); border:0; padding:5px 12px; cursor:pointer; font:500 13px var(--font); border-radius:6px; transition:all .15s; }
+  .seg button.on { background:var(--card); color:var(--fg); box-shadow:var(--shadow); }
+  button.reset { margin-top:16px; background:var(--card); border:1px solid var(--line-strong); color:var(--fg); border-radius:8px; padding:7px 14px; cursor:pointer; font:500 13px var(--font); box-shadow:var(--shadow); }
+  button.reset:hover { background:color-mix(in srgb,var(--fg) 4%,var(--card)); }
+  code.f { background:color-mix(in srgb,var(--fg) 5%,transparent); border:1px solid var(--line); padding:3px 8px; border-radius:6px; font-size:12.5px; display:inline-block; margin:3px 0; max-width:100%; overflow-wrap:anywhere; }
+  .matrix { display:grid; grid-template-columns:auto repeat(3,minmax(0,1fr)); gap:6px; }
+  .cell { min-height:72px; border:1px solid var(--line); border-radius:8px; padding:8px; font-size:12.5px; line-height:1.4; cursor:pointer; background:var(--card); transition:border-color .15s; }
+  .cell:hover { border-color:var(--accent); }
+  .cell.hi { background:color-mix(in srgb, var(--accent) 16%, var(--card)); }
+  .cell.md { background:color-mix(in srgb, var(--accent) 7%, var(--card)); }
+  .src { font-size:13px; color:var(--muted); }
+  .src li { max-width:none; word-break:break-word; margin-bottom:4px; }
+  sup a { color:var(--accent); text-decoration:none; font-weight:600; font-size:.75em; }
+  .note { background:var(--card); border:1px solid var(--line); border-left:3px solid var(--warn); border-radius:var(--radius); padding:12px 16px; font-size:14px; box-shadow:var(--shadow); }
+  .pill { display:inline-block; font-size:11px; font-weight:500; padding:1px 8px; border-radius:999px; border:1px solid var(--line-strong); color:var(--muted); white-space:nowrap; }
+  .pill.high { color:var(--warn); border-color:color-mix(in srgb,var(--warn) 50%,transparent); background:color-mix(in srgb,var(--warn) 8%,transparent); }
+  .pill.low { color:var(--ok); border-color:color-mix(in srgb,var(--ok) 50%,transparent); background:color-mix(in srgb,var(--ok) 8%,transparent); }
+  #detail { min-height:120px; font-size:13.5px; }
+  #detail ul { padding-left:18px; margin:6px 0; }
+  @media (max-width:900px) {
+    .layout { grid-template-columns:1fr; }
+    nav { position:sticky; top:0; z-index:10; height:auto; display:flex; align-items:center; gap:2px; overflow-x:auto; overflow-y:hidden; padding:8px 12px; border-right:0; border-bottom:1px solid var(--line); scrollbar-width:none; }
+    nav::-webkit-scrollbar { display:none; }
+    nav .brand { padding:0 10px 0 4px; margin-right:6px; }
+    nav a { padding:6px 10px; font-size:13px; }
+    h2 { scroll-margin-top:64px; margin-top:48px; }
+    .diagram { grid-template-columns:1fr; }
+    .kpis { grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+    .kpi { padding:12px; }
+  }
+  @media (max-width:560px) {
+    .kpis { grid-template-columns:1fr; }
+    .matrix { font-size:11px; gap:4px; }
+    .cell { min-height:56px; padding:6px; font-size:11.5px; }
+    .seg { display:flex; }
+    .seg button { flex:1; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+<nav>
+  <div class="brand"><i></i>{{PROJECT_NAME}}</div>
+  <a href="#summary">Executive summary</a><a href="#product">Product</a><a href="#sizing">Market</a>
+  <a href="#diagram">Market model</a><a href="#competitive">Competition</a>
+  <a href="#brand">Positioning</a><a href="#gtm">Go-to-market</a><a href="#opportunities">Growth levers</a>
+  <a href="#opsfin">Business model</a><a href="#risks">Risks</a><a href="#plan">Roadmap</a>
+  <a href="#assumptions">Appendix: Assumptions</a><a href="#sources">Appendix: Sources</a>
+</nav>
+<main>
+  <h1>{{PROJECT_NAME}}: Market Validation</h1>
+  <p class="lede">{{ONE_SENTENCE_WHAT_IT_IS}} This document covers the market, the competition, the positioning, the go-to-market plan, the operating model and the risks, in the order an investor or cofounder would ask about them.</p>
+  <p class="src">Prepared {{DATE}}. All currency USD, all market figures annual. Numbers with <sup><a href="#sources">[n]</a></sup> link to sources; numbers without a source are computed and show their formula. Raw research is in <code>marketvalidation/research/</code>.</p>
+
+  <h2 id="summary"><span class="kicker">01 Executive summary</span>{{SUMMARY_HEADLINE: one sentence stating the conclusion, including the uncomfortable part}}</h2>
+  <div class="kpis">
+    <div class="kpi"><div class="l">TAM (bottom-up)</div><div class="v" id="k-tam"></div><div class="s">top-down cross-check {{TOPDOWN_TAM}}</div></div>
+    <div class="kpi"><div class="l">SAM</div><div class="v" id="k-sam"></div><div class="s">{{SAM_FILTERS_SHORT}}</div></div>
+    <div class="kpi"><div class="l">SOM (yr 3, base)</div><div class="v" id="k-som"></div><div class="s">bear {{SOM_BEAR}}, bull {{SOM_BULL}}</div></div>
+  </div>
+  <ul>
+    <li><strong>Thesis.</strong> {{THESIS: what is changing in the world, what the product is, who pays, with the strongest traction signal in the category cited}}</li>
+    <li><strong>Market.</strong> {{MARKET: bottom-up TAM formula, top-down cross-check, SAM filters with multipliers, SOM base/bear/bull with comparable}}</li>
+    <li><strong>Competition and moat.</strong> {{COMPETITION: who owns the narrative, where the open lane is, how thin the moat is and what widens it}}</li>
+    <li><strong>Plan.</strong> {{PLAN: beachhead, acquisition engine, pricing, what is sequenced later}}</li>
+    <li><strong>Economics.</strong> {{ECONOMICS: cost structure, break-even, margin at scale, when the first hire is needed}}</li>
+    <li><strong>What could kill it.</strong> {{KILLERS: the 2 to 4 named risks and unproven assumptions that collapse the thesis}}</li>
+  </ul>
+  <p class="verdict">Verdict: {{VERDICT: one sentence from the methodology family; must say something the founder might not want to hear}}</p>
+
+  <h2 id="product"><span class="kicker">02 Product</span>{{PRODUCT_HEADLINE: the defensible line in one sentence}}</h2>
+  <p><strong>What it is.</strong> {{WHAT_IT_IS}}</p>
+  <p><strong>Core job to be done.</strong> {{JTBD in the buyer's words}}</p>
+  <p><strong>Buyer vs user.</strong> {{BUYER_VS_USER: are they the same person; who signs; fear-driven or desire-driven purchase}}</p>
+  <p><strong>Pricing.</strong> {{PRICING: model, price points, what is gated, what billing exists}}</p>
+  <p><strong>Geography and segment.</strong> {{GEO_SEGMENT}}</p>
+  <p><strong>Stage.</strong> {{STAGE: idea, prototype, launched, revenue; platforms; certifications; what is not built}}</p>
+  <div class="takeaway"><span class="tk">Takeaway</span>{{PRODUCT_TAKEAWAY: what the product actually owns vs what it merely has}}</div>
+
+  <h2 id="sizing"><span class="kicker">03 Market</span>{{MARKET_HEADLINE: TAM, SAM and year-3 SOM in one line}}</h2>
+  <p>Definitions follow the methodology exactly. TAM: annual revenue if every plausible buyer of this category paid the project's price. SAM: the part reachable today or within 18 months given product, geography, platform, compliance and channel constraints. SOM: what can be won in three years given team, capital and channels.</p>
+  <h3>TAM, top-down</h3>
+  <p>{{TOPDOWN_PROSE: 2+ analyst figures with scope caveats, normalized, headline chosen with reason}}</p>
+  <h3>TAM, bottom-up (the one to trust)</h3>
+  <p>{{BOTTOMUP_PROSE: unit, count with sources, adoption ceiling with evidence, price with competitive median}}</p>
+  <p><code class="f">TAM = {{UNITS}} x {{ADOPTION}} x {{PRICE}} = {{TAM_BU}}</code></p>
+  <h3>Reconciliation</h3>
+  <p>{{RECONCILIATION: gap explained, headline picked and why}}</p>
+  <h3>SAM: filters and multipliers</h3>
+  <div class="tablewrap"><table>
+    <tr><th>Filter</th><th>Multiplier</th><th>Rationale</th><th>Source</th></tr>
+    {{SAM_FILTER_ROWS}}
+  </table></div>
+  <p><code class="f">SAM = {{TAM_BU}} x {{MULTIPLIERS}} = {{SAM}}</code></p>
+  <p>{{SAM_CROSSCHECK: a second route to SAM from named segments}}</p>
+  <h3>SOM: three scenarios</h3>
+  <p>{{SOM_COMPARABLES: 2 to 3 comparables with year-3 revenue and sources; why the share assumption is defensible}}</p>
+  <p>{{SOM_CHANNEL_MATH: seats or customers needed, trials needed at benchmark conversion, whether channel math binds}}</p>
+  <div class="tablewrap"><table>
+    <tr><th>Scenario</th><th>Share of SAM</th><th>Year-3 ARR</th><th>What has to happen</th></tr>
+    <tr><td>Bear</td><td class="n">{{BEAR_SHARE}}</td><td class="n">{{SOM_BEAR}}</td><td>{{BEAR_NARRATIVE: the one named assumption that fails}}</td></tr>
+    <tr><td>Base</td><td class="n">{{BASE_SHARE}}</td><td class="n">{{SOM_BASE}}</td><td>{{BASE_NARRATIVE}}</td></tr>
+    <tr><td>Bull</td><td class="n">{{BULL_SHARE}}</td><td class="n">{{SOM_BULL}}</td><td>{{BULL_NARRATIVE: the named tailwind}}</td></tr>
+  </table></div>
+  <h3>What would have to be true</h3>
+  <ol>{{WHAT_MUST_BE_TRUE: 3 to 5 items}}</ol>
+  <div class="note"><strong>Red flags called plainly.</strong> {{RED_FLAGS from methodology list that apply}}</div>
+
+  <h2 id="diagram"><span class="kicker">03b Market model</span>The model, live: move the assumptions that matter and watch the rings</h2>
+  <p>Ring area is proportional to value (square-root radius scaling). The SOM ring is capped at a minimum radius of 8% of TAM's radius so it stays visible. Hover or click a ring for its formula and inputs. Sliders recompute everything live using the same formulas as the prose.</p>
+  <div class="diagram">
+    <div class="panel"><svg id="rings" viewBox="0 0 420 420" width="100%" aria-label="TAM SAM SOM rings"></svg></div>
+    <div class="panel">
+      <div class="seg" id="tamMode"><button data-v="bottomup" class="on">Bottom-up TAM</button><button data-v="topdown">Top-down TAM</button></div>
+      <div class="seg" id="somMode"><button data-v="bear">Bear</button><button data-v="base" class="on">Base</button><button data-v="bull">Bull</button></div>
+      <div id="detail"><em>Hover a ring.</em></div>
+      <div class="controls" id="sliders"></div>
+      <button class="reset" id="reset">Reset to report values</button>
+    </div>
+  </div>
+  <div class="takeaway"><span class="tk">Takeaway</span>{{MARKET_TAKEAWAY: is the slice venture-scale, lifestyle-scale, or too small; what would change that}}</div>
+
+  <h2 id="competitive"><span class="kicker">04 Competition</span>{{COMPETITION_HEADLINE: who owns the narrative, where the gap is, how wide}}</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Name</th><th>Category</th><th>Pricing</th><th>Target</th><th>Funding / traction</th><th>Strengths</th><th>Exploitable weakness</th><th>Threat</th></tr>
+    {{COMPETITOR_ROWS: 8+ rows incl. direct, adjacent, substitute, built-in/platform, open source, and "do nothing / status quo"; threat as <span class="pill high|low">}}
+  </table></div>
+  <p><strong>Where the project is currently undifferentiated:</strong> {{UNDIFFERENTIATED: say it plainly}}</p>
+  <h3>Positioning map</h3>
+  <p>{{AXES_RATIONALE: why these two axes are the buyer's first two questions}}</p>
+  <div class="panel"><svg id="map2x2" viewBox="0 0 600 420" width="100%"></svg></div>
+  <div class="takeaway"><span class="tk">Takeaway</span>{{COMPETITION_TAKEAWAY}}</div>
+
+  <h2 id="brand"><span class="kicker">05 Positioning and brand</span>{{POSITIONING_HEADLINE: the emotional or practical reason to buy, in one line}}</h2>
+  <p><strong>Positioning statement.</strong> For {{X}} who {{Y}}, {{PRODUCT}} is the {{Z}} that {{W}}; unlike {{V}}, {{DIFFERENCE}}.</p>
+  <p><strong>Beachhead segment: {{BEACHHEAD}}.</strong> {{WHY_THIS_NOT_OTHERS: 3 to 4 reasons with evidence; name the runner-up segments and why they come second}}</p>
+  <p><strong>Tone.</strong> {{TONE}}</p>
+  <p><strong>Promise.</strong> {{PROMISE: under 8 words}}</p>
+  <h4>Message pillars</h4>
+  <ol>{{PILLARS: 3 items, each tied to a competitor weakness or buyer pain found in research, with source anchors}}</ol>
+  <p><strong>What to deliberately not claim.</strong> {{DO_NOT_CLAIM}}</p>
+  <div class="takeaway"><span class="tk">Takeaway</span>{{POSITIONING_TAKEAWAY}}</div>
+
+  <h2 id="gtm"><span class="kicker">06 Go-to-market strategy</span>{{GTM_HEADLINE: engine, lander, and what waits}}</h2>
+  <h4>Pricing and packaging recommendation</h4>
+  <p>{{PRICING_RECO: anchored to competitive median and category conventions, with sources}}</p>
+  <h4>Channels in priority order</h4>
+  <div class="tablewrap"><table>
+    <tr><th>#</th><th>Channel</th><th>Why</th><th>Expected CAC and payback</th><th>Evidence</th></tr>
+    {{CHANNEL_ROWS: 5 to 7, last row is the channel to NOT use yet}}
+  </table></div>
+  <h4>First three experiments</h4>
+  <ol>{{EXPERIMENTS: each with a numeric success metric and a time box}}</ol>
+  <h4>Sequencing</h4>
+  <p>{{SEQUENCING: what first and why; what is explicitly deferred}}</p>
+  <div class="takeaway"><span class="tk">Takeaway</span>{{GTM_TAKEAWAY}}</div>
+
+  <h2 id="opportunities"><span class="kicker">07 Growth levers</span>{{LEVERS_HEADLINE}}</h2>
+  <ol>{{LEVERS: 4 to 6, ranked, each with evidence, size signal and what it takes; the last one should be the decision that changes the ceiling}}</ol>
+  <div class="takeaway"><span class="tk">Takeaway</span>{{LEVERS_TAKEAWAY}}</div>
+
+  <h2 id="opsfin"><span class="kicker">08 Business model and operations</span>{{OPS_HEADLINE: break-even, margin, headcount in one line}}</h2>
+  <p>{{OPS_INTRO: how the business is actually operated; team size; what scales with usage and what does not}}</p>
+  <h3>Cost structure</h3>
+  <div class="tablewrap"><table>
+    <tr><th>Line</th><th>Basis</th><th>Monthly, small</th><th>Monthly, mid</th><th>Monthly, large</th><th>Monthly, x-large</th></tr>
+    {{COST_ROWS: infra, payments, tooling, distribution fees, hosting, support tooling, insurance/legal/accounting, compliance, people; end with a bold fixed-total row}}
+  </table></div>
+  <p>{{VARIABLE_COST_PROSE: marginal cost per unit and why}}</p>
+  <p><code class="f">Break-even = {{FIXED}} / ({{PRICE}} x (1 - {{PAYMENT_FEE}})) = {{BREAKEVEN_UNITS}}</code></p>
+  <h3>Staffing and operator hours</h3>
+  <p>{{STAFFING_INTRO: support rate, automation share, time per ticket, fixed maintenance hours}}</p>
+  <div class="tablewrap"><table>
+    <tr><th>Paying units</th><th>Tickets / month</th><th>Human support hours / week</th><th>Maintenance hours / week</th><th>Total hours / week</th><th>Staffing implication</th></tr>
+    {{STAFFING_ROWS: 6 to 7 sizes up to bull SOM}}
+  </table></div>
+  <h3>Scaling scenarios</h3>
+  <p>{{SCENARIO_INTRO}}</p>
+  <div class="tablewrap"><table id="scenTable">
+    <tr><th>Scenario</th><th>{{UNIT_A}}</th><th>{{UNIT_B}}</th><th>MRR</th><th>ARR</th><th>Payment fees</th><th>Fixed</th><th>Net / month</th><th>Net margin</th><th>Replacement units / month</th><th>Operator hrs / week</th></tr>
+  </table></div>
+  <p>{{SCENARIO_READING: what the table says, in three sentences}}</p>
+  <h3>Calculator</h3>
+  <div class="diagram">
+    <div class="panel controls" id="finSliders"></div>
+    <div class="panel" id="finOut"></div>
+  </div>
+  <p class="src" style="margin-top:10px">{{CALC_FORMULAS: restate the FIN formulas in words so the reader can recompute}}</p>
+  <div class="takeaway"><span class="tk">Takeaway</span>{{OPS_TAKEAWAY}}</div>
+
+  <h2 id="risks"><span class="kicker">09 Risks and kill criteria</span>{{RISKS_HEADLINE}}</h2>
+  <p>Click a cell for early warning signals and mitigations.</p>
+  <div class="matrix" id="riskMatrix"></div>
+  <div id="riskDetail" class="panel" style="margin-top:12px"><em>Click a cell.</em></div>
+  <h3>Kill criteria</h3>
+  <p>{{KILL_INTRO: state whether cash or time is the binding constraint, and whether maintenance mode is a legitimate end state}}</p>
+  <ul>{{KILL_CRITERIA: 5 to 6, each observable and numeric, each saying what to stop or pivot}}</ul>
+  <div class="takeaway"><span class="tk">Takeaway</span>{{RISKS_TAKEAWAY}}</div>
+
+  <h2 id="plan"><span class="kicker">10 Roadmap</span>{{ROADMAP_HEADLINE: the 2 to 3 things the next 90 days are about}}</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Weeks</th><th>Actions</th><th>Owner</th><th>Done when</th></tr>
+    {{PLAN_ROWS: 7 to 9 rows; the last row is a written decision against the kill criteria}}
+  </table></div>
+  <div class="takeaway"><span class="tk">Takeaway</span>{{ROADMAP_TAKEAWAY}}</div>
+
+  <h2 id="assumptions"><span class="kicker">Appendix A</span>Every input, its range, and how much it moves the answer</h2>
+  <p>Full register with ranges and sensitivity in <code>marketvalidation/assumptions.md</code>. The most sensitive inputs are the sliders above.</p>
+  <div class="tablewrap"><table>
+    <tr><th>#</th><th>Assumption</th><th>Report value</th><th>Plausible range</th><th>Bounded by</th><th>Base SOM at low / high</th></tr>
+    {{ASSUMPTION_ROWS}}
+  </table></div>
+
+  <h2 id="sources"><span class="kicker">Appendix B</span>{{N}} sources, all accessed {{DATE}}</h2>
+  <p class="src">Third-party revenue estimates are labelled estimates in the text.</p>
+  <ol class="src" id="srclist"></ol>
+</main>
+</div>
+<script>
+// ===== MODEL: formulas here equal the formulas in the prose. =====
+const MODEL = {
+  // Fixed inputs (not sliders). Name them after the assumption ids in assumptions.md.
+  units: 100e6,    // SAMPLE. Buyer units in the developed-market universe (A1)
+  geo: 0.5,        // SAMPLE. SAM filter fixed (A4)
+  selfserve: 0.7,  // SAMPLE. SAM filter fixed (A7)
+  // Sliders: the 3 to 5 most sensitive inputs. unit: '%' renders as percent, '$' as money, '' as count.
+  inputs: [
+    // SAMPLE VALUES: replace labels, ranges and values with the project's.
+    {key:'adopt', label:'Adoption ceiling (A2)', min:0.05, max:0.6, step:0.01, value:0.25, unit:'%'},
+    {key:'price', label:'Annual price per unit (A3)', min:60, max:300, step:6, value:144, unit:'$'},
+    {key:'f1', label:'SAM filter 1 (A5)', min:0.05, max:0.5, step:0.01, value:0.2, unit:'%'},
+    {key:'f2', label:'SAM filter 2 (A6)', min:0.05, max:0.8, step:0.01, value:0.35, unit:'%'},
+    {key:'share', label:'Year-3 obtainable share of SAM, base (A8)', min:0.002, max:0.08, step:0.001, value:0.015, unit:'%'},
+  ],
+  topdownTAM: 4e9, // SAMPLE. Analyst headline [n]
+  somScenarioMult: {bear:0.33, base:1, bull:2.67},
+  // FORMULAS HERE MUST EQUAL THE FORMULAS IN THE PROSE.
+  compute(i, tamMode, somMode) {
+    const tamBU = this.units * i.adopt * i.price;
+    const tam = tamMode === 'topdown' ? this.topdownTAM : tamBU;
+    const samMult = this.geo * i.f1 * i.f2 * this.selfserve;
+    const sam = tam * samMult;
+    const m = this.somScenarioMult[somMode];
+    const som = sam * i.share * m;
+    return { tam, sam, som, samMult,
+      detail: {
+        tam: tamMode==='topdown' ? `<ul><li>{{TOPDOWN_DETAIL with [n]}}</li></ul>`
+          : `<code class="f">${fmt(this.units)} units x ${pct(i.adopt)} adoption x ${money(i.price)}/yr = ${money(tamBU)}</code><ul><li>{{BOTTOMUP_INPUT_1 with [n]}}</li><li>{{BOTTOMUP_INPUT_2}}</li><li>{{BOTTOMUP_INPUT_3}}</li></ul>`,
+        sam: `<code class="f">TAM ${money(tam)} x ${this.geo} x ${i.f1.toFixed(2)} x ${i.f2.toFixed(2)} x ${this.selfserve} = ${money(sam)}</code><ul><li>{{SAM_FILTER_DETAILS with [n]}}</li></ul>`,
+        som: `<code class="f">SAM ${money(sam)} x share ${pct(i.share)} x ${somMode} multiplier ${m} = ${money(som)}</code><ul><li>{{SOM_COMPARABLES with [n]}}</li><li>{{SCENARIO_DEFINITIONS}}</li><li>{{CHANNEL_CHECK}}</li></ul>`,
+      }
+    };
+  }
+};
+const COMPETITORS = [
+  // {name:'', x:0..1, y:0..1, note:'one line', self:false}. Include the project with self:true. 10 to 14 dots. SAMPLE rows below.
+  {name:'Incumbent A', x:0.15, y:0.8, note:'SAMPLE'}, {name:'Startup B', x:0.4, y:0.5, note:'SAMPLE'}, {name:'Status quo', x:0.05, y:0.05, note:'SAMPLE'}, {name:'{{PROJECT_NAME}}', x:0.85, y:0.85, note:'SAMPLE', self:true},
+];
+const AXES = { x:['{{X_LOW}}','{{X_HIGH}}'], y:['{{Y_LOW}}','{{Y_HIGH}}'] };
+const RISKS = [
+  // {name:'', likelihood:1..3, impact:1..3, cat:'Market|Competitive|Execution|Regulatory|Platform|Product|Timing', signal:'early warning', mitigation:''}. 9 to 12 risks covering every category. SAMPLE rows below.
+  {name:'SAMPLE: platform ships the feature', likelihood:2, impact:3, cat:'Platform', signal:'SAMPLE', mitigation:'SAMPLE'},
+  {name:'SAMPLE: incumbent closes the gap', likelihood:2, impact:3, cat:'Competitive', signal:'SAMPLE', mitigation:'SAMPLE'},
+  {name:'SAMPLE: buyers will not pay the premium', likelihood:3, impact:2, cat:'Market', signal:'SAMPLE', mitigation:'SAMPLE'},
+];
+
+// ===== RENDERING =====
+function money(n){ if(n>=1e9) return '$'+(n/1e9).toFixed(2)+'B'; if(n>=1e6) return '$'+(n/1e6).toFixed(1)+'M'; if(n>=1e4) return '$'+(n/1e3).toFixed(0)+'K'; return '$'+Math.round(n).toLocaleString(); }
+function fmt(n){ if(n>=1e6) return (n/1e6).toFixed(0)+'M'; return n.toLocaleString(); }
+function pct(v){ return (v*100).toFixed(v<0.05?1:0)+'%'; }
+const state = { tamMode:'bottomup', somMode:'base', inputs:{} };
+MODEL.inputs.forEach(s=> state.inputs[s.key]=s.value);
+let lastShown='som';
+
+function buildSliders(){
+  const el=document.getElementById('sliders'); el.innerHTML='';
+  MODEL.inputs.forEach(s=>{
+    const w=document.createElement('div');
+    w.innerHTML=`<label>${s.label}: <strong id="sv-${s.key}"></strong></label><input type="range" min="${s.min}" max="${s.max}" step="${s.step}" value="${state.inputs[s.key]}" data-k="${s.key}">`;
+    el.appendChild(w);
+    w.querySelector('input').addEventListener('input',e=>{ state.inputs[s.key]=parseFloat(e.target.value); render(); });
+  });
+}
+function render(){
+  const r=MODEL.compute(state.inputs,state.tamMode,state.somMode);
+  MODEL.inputs.forEach(s=>{ const v=state.inputs[s.key]; document.getElementById('sv-'+s.key).textContent = s.unit==='$'?money(v):(s.unit==='%'?pct(v):fmt(v)); });
+  document.getElementById('k-tam').textContent=money(r.tam);
+  document.getElementById('k-sam').textContent=money(r.sam);
+  document.getElementById('k-som').textContent=money(r.som);
+  const svg=document.getElementById('rings'); svg.innerHTML='';
+  const R=200, c=210, ns='http://www.w3.org/2000/svg';
+  const rad=v=>Math.max(R*Math.sqrt(v/r.tam), R*0.08); // cap keeps SOM visible
+  [['tam',r.tam,'var(--tam)'],['sam',r.sam,'var(--sam)'],['som',r.som,'var(--som)']].forEach(([k,v,col])=>{
+    const rr=rad(v);
+    const ci=document.createElementNS(ns,'circle');
+    ci.setAttribute('cx',c); ci.setAttribute('cy',c); ci.setAttribute('r',rr); ci.setAttribute('fill',col); ci.setAttribute('class','ring'+(lastShown&&lastShown!==k?' dim':'')); ci.dataset.k=k;
+    ci.addEventListener('mouseenter',()=>showDetail(k)); ci.addEventListener('click',()=>showDetail(k));
+    svg.appendChild(ci);
+    const t=document.createElementNS(ns,'text');
+    t.setAttribute('x',c); t.setAttribute('y',k==='tam'? c - rr + 20 : k==='sam'? c - rr - 8 : c + rr + 16); t.setAttribute('text-anchor','middle'); t.setAttribute('fill','currentColor'); t.setAttribute('font-size','13'); t.setAttribute('font-weight','600'); t.setAttribute('pointer-events','none');
+    t.textContent=k.toUpperCase()+' '+money(v); svg.appendChild(t);
+  });
+  if(lastShown) showDetail(lastShown, r);
+}
+function showDetail(k, r){
+  lastShown=k;
+  r = r || MODEL.compute(state.inputs,state.tamMode,state.somMode);
+  document.querySelectorAll('.ring').forEach(e=>e.classList.toggle('dim',e.dataset.k!==k));
+  const title={tam:'TAM',sam:'SAM',som:'SOM (year 3, '+state.somMode+')'}[k];
+  document.getElementById('detail').innerHTML=`<strong>${title}: ${money(r[k])}</strong><br>${r.detail[k]}`;
+}
+document.querySelectorAll('#tamMode button').forEach(b=>b.onclick=()=>{ state.tamMode=b.dataset.v; document.querySelectorAll('#tamMode button').forEach(x=>x.classList.toggle('on',x===b)); render(); });
+document.querySelectorAll('#somMode button').forEach(b=>b.onclick=()=>{ state.somMode=b.dataset.v; document.querySelectorAll('#somMode button').forEach(x=>x.classList.toggle('on',x===b)); render(); });
+document.getElementById('reset').onclick=()=>{ MODEL.inputs.forEach(s=>state.inputs[s.key]=s.value); state.tamMode='bottomup'; state.somMode='base'; document.querySelectorAll('#tamMode button').forEach(x=>x.classList.toggle('on',x.dataset.v==='bottomup')); document.querySelectorAll('#somMode button').forEach(x=>x.classList.toggle('on',x.dataset.v==='base')); buildSliders(); render(); };
+
+function renderMap(){
+  const svg=document.getElementById('map2x2'); const ns='http://www.w3.org/2000/svg';
+  const mk=(t,a)=>{const e=document.createElementNS(ns,t); for(const k in a) e.setAttribute(k,a[k]); return e;};
+  svg.innerHTML='';
+  svg.appendChild(mk('line',{x1:40,y1:200,x2:580,y2:200,stroke:'currentColor',opacity:.3}));
+  svg.appendChild(mk('line',{x1:310,y1:20,x2:310,y2:380,stroke:'currentColor',opacity:.3}));
+  const lbl=(x,y,s,anchor='middle')=>{const t=mk('text',{x,y,'text-anchor':anchor,fill:'currentColor','font-size':12,opacity:.7}); t.textContent=s; svg.appendChild(t);};
+  lbl(40,395,AXES.x[0],'start'); lbl(580,395,AXES.x[1],'end'); lbl(315,30,AXES.y[1],'start'); lbl(315,378,AXES.y[0],'start');
+  COMPETITORS.forEach(c=>{
+    const cx=40+c.x*540, cy=380-c.y*360;
+    const g=mk('g',{style:'cursor:pointer'}); const dot=mk('circle',{cx,cy,r:c.self?9:6,fill:c.self?'var(--accent)':'var(--muted)'});
+    const anchor = c.x>0.75 ? 'end' : 'start';
+    const t=mk('text',{x:cx+(anchor==='end'?-12:10),y:cy+4,fill:'currentColor','font-size':12,'text-anchor':anchor,'font-weight':c.self?700:400}); t.textContent=c.name;
+    const tip=mk('title',{}); tip.textContent=c.name+': '+c.note; g.appendChild(tip); g.appendChild(dot); g.appendChild(t); svg.appendChild(g);
+  });
+}
+function renderRisks(){
+  const m=document.getElementById('riskMatrix'); m.innerHTML='';
+  const L=['Low','Med','High'];
+  m.appendChild(Object.assign(document.createElement('div'),{textContent:'Impact \\ Likelihood',style:'font-size:12px;color:var(--muted)'}));
+  L.forEach(l=>m.appendChild(Object.assign(document.createElement('div'),{textContent:l,style:'text-align:center;font-size:13px'})));
+  for(let imp=3;imp>=1;imp--){
+    m.appendChild(Object.assign(document.createElement('div'),{textContent:L[imp-1],style:'font-size:13px;display:flex;align-items:center'}));
+    for(let lik=1;lik<=3;lik++){
+      const cell=document.createElement('div'); const score=imp*lik;
+      cell.className='cell '+(score>=6?'hi':score>=3?'md':'');
+      const rs=RISKS.filter(r=>r.impact===imp&&r.likelihood===lik);
+      cell.innerHTML=rs.map(r=>`<div>&bull; ${r.name}</div>`).join('');
+      cell.onclick=()=>{ document.getElementById('riskDetail').innerHTML = rs.length? rs.map(r=>`<p><strong>${r.name}</strong> <span class="pill">${r.cat}</span> <span class="pill">likelihood ${L[r.likelihood-1]}, impact ${L[r.impact-1]}</span><br><em>Early signal:</em> ${r.signal}<br><em>Mitigation:</em> ${r.mitigation}</p>`).join('') : '<em>No risks in this cell.</em>'; };
+      m.appendChild(cell);
+    }
+  }
+}
+const SOURCES = [
+  // ["Publisher, title (year)", "https://..."]. Index n here equals [n] in the prose and id="s{n}" anchors. Same list as research/sources.md.
+  ["SAMPLE source, replace", "https://example.com"],
+];
+function renderSources(){
+  const ol=document.getElementById('srclist');
+  ol.innerHTML=SOURCES.map((s,i)=>`<li id="s${i+1}">${s[0]}${s[1]?` <a href="${s[1]}" target="_blank" rel="noopener">${s[1]}</a>`:''}</li>`).join('');
+}
+buildSliders(); render(); renderMap(); renderRisks(); renderSources();
+// ===== OPERATIONS AND FINANCE MODEL =====
+const FIN = {
+  // Two unit types (e.g. solo subs and team seats, or SMB accounts and enterprise accounts) and their monthly prices.
+  priceA:12, priceB:18, labelA:'{{UNIT_A}}', labelB:'{{UNIT_B}}', // SAMPLE prices per month
+  fee:0.032, // payment processing share of revenue
+  fixed(units){ return units<1000?350 : units<5000?2900 : units<15000?7500 : 31300; }, // SAMPLE tiers. Fixed cost by total paying units; must match the cost table
+  ticketRate:0.03, humanShare:0.4, minsPerTicket:12, maintHrs(units){ return units<2000?5 : units<10000?6 : units<30000?8 : 10; },
+  compute(a, b, churnA, churnB){
+    const units=a+b, mrr=a*this.priceA+b*this.priceB, fees=mrr*this.fee, fixed=this.fixed(units), net=mrr-fees-fixed;
+    const tickets=units*this.ticketRate, supHrs=tickets*this.humanShare*this.minsPerTicket/60/4.33, hrs=supHrs+this.maintHrs(units);
+    return {units,mrr,arr:mrr*12,fees,fixed,net,margin:mrr?net/mrr:0,repl:a*churnA+b*churnB,tickets,hrs};
+  }
+};
+const SCENARIOS=[
+  // ['Name', unitsA, unitsB] x 7, from hobby to bull SOM. SAMPLE rows below.
+  ['Hobby',50,25],['Ramen',300,180],['Break-even plus',400,350],['Target, low',900,700],['Target, high',1100,1300],['Base SOM (yr 3)',7100,8800],['Bull SOM',19000,24000]
+];
+function renderScenarios(){
+  const t=document.getElementById('scenTable');
+  SCENARIOS.forEach(([n,so,te])=>{ const r=FIN.compute(so,te,FIN_CHURN_A,FIN_CHURN_B); const tr=document.createElement('tr');
+    tr.innerHTML=`<td>${n}</td><td class="n">${so.toLocaleString()}</td><td class="n">${te.toLocaleString()}</td><td class="n">${money(r.mrr)}</td><td class="n">${money(r.arr)}</td><td class="n">${money(r.fees)}</td><td class="n">${money(r.fixed)}</td><td class="n" style="color:${r.net<0?'var(--warn)':'inherit'}">${r.net<0?'-':''}${money(Math.abs(r.net))}</td><td class="n">${(r.margin*100).toFixed(0)}%</td><td class="n">${Math.round(r.repl).toLocaleString()}</td><td class="n">${r.hrs<1?'<1':Math.round(r.hrs)}</td>`;
+    t.appendChild(tr); });
+}
+const FIN_CHURN_A=0.06, FIN_CHURN_B=0.02; // planning churn per month for unit A and B; cite the benchmark
+const FIN_INPUTS=[
+  {key:'solo',label:FIN.labelA,min:0,max:20000,step:50,value:1000,unit:''},
+  {key:'team',label:FIN.labelB,min:0,max:25000,step:50,value:900,unit:''},
+  {key:'sc',label:FIN.labelA+' monthly churn',min:0.01,max:0.15,step:0.005,value:FIN_CHURN_A,unit:'%'},
+  {key:'tc',label:FIN.labelB+' monthly churn',min:0.005,max:0.08,step:0.005,value:FIN_CHURN_B,unit:'%'},
+];
+const finState={}; FIN_INPUTS.forEach(i=>finState[i.key]=i.value);
+function renderFin(){
+  const r=FIN.compute(finState.solo,finState.team,finState.sc,finState.tc);
+  FIN_INPUTS.forEach(i=>{ const v=finState[i.key]; document.getElementById('fv-'+i.key).textContent=i.unit==='%'?pct(v):v.toLocaleString(); });
+  const hire = r.units<1000?'{{STAFF_TIER_1}}' : r.units<5000?'{{STAFF_TIER_2}}' : r.units<15000?'{{STAFF_TIER_3}}' : '{{STAFF_TIER_4}}';
+  document.getElementById('finOut').innerHTML=`
+    <div class="kpis" style="margin:0 0 12px;grid-template-columns:repeat(2,minmax(0,1fr))">
+      <div class="kpi"><div class="l">MRR</div><div class="v">${money(r.mrr)}</div><div class="s">${money(r.arr)} ARR, ${r.units.toLocaleString()} paying units</div></div>
+      <div class="kpi"><div class="l">Net / month</div><div class="v" style="color:${r.net<0?'var(--warn)':'inherit'}">${r.net<0?'-':''}${money(Math.abs(r.net))}</div><div class="s">${(r.margin*100).toFixed(0)}% margin before owner pay</div></div>
+    </div>
+    <code class="f">${money(r.mrr)} MRR - ${money(r.fees)} fees - ${money(r.fixed)} fixed = ${r.net<0?'-':''}${money(Math.abs(r.net))}</code>
+    <ul style="font-size:13.5px;margin:10px 0 0;padding-left:18px">
+      <li>Replacement units needed each month to hold flat: <strong>${Math.round(r.repl).toLocaleString()}</strong></li>
+      <li>Support tickets per month: <strong>${Math.round(r.tickets).toLocaleString()}</strong>; operator hours per week (support plus maintenance): <strong>${r.hrs<1?'under 1':Math.round(r.hrs)}</strong></li>
+      <li>${hire}</li>
+      <li>Break-even at current mix: <strong>${Math.ceil(FIN.fixed(0)/Math.max(0.01,(finState.solo*FIN.priceA+finState.team*FIN.priceB)/Math.max(1,r.units)*(1-FIN.fee))).toLocaleString()} units</strong></li>
+    </ul>`;
+}
+(function buildFin(){ const el=document.getElementById('finSliders'); FIN_INPUTS.forEach(i=>{ const w=document.createElement('div'); w.innerHTML=`<label>${i.label}: <strong id="fv-${i.key}"></strong></label><input type="range" min="${i.min}" max="${i.max}" step="${i.step}" value="${i.value}">`; el.appendChild(w); w.querySelector('input').addEventListener('input',e=>{ finState[i.key]=parseFloat(e.target.value); renderFin(); }); }); const b=document.createElement('button'); b.className='reset'; b.textContent='Reset'; b.onclick=()=>{ FIN_INPUTS.forEach(i=>finState[i.key]=i.value); el.querySelectorAll('input').forEach((inp,k)=>inp.value=FIN_INPUTS[k].value); renderFin(); }; el.appendChild(b); })();
+renderScenarios(); renderFin();
+
+// ===== RESPONSIVE TABLES: label every cell with its header, stack when the table overflows its container =====
+function labelTables(){
+  document.querySelectorAll('.tablewrap table').forEach(t=>{
+    const hdr=t.querySelector('tr'); if(!hdr) return; hdr.classList.add('hdr');
+    const heads=[...hdr.children].map(h=>h.textContent.trim());
+    [...t.querySelectorAll('tr')].slice(1).forEach(tr=>[...tr.children].forEach((td,i)=>{ if(!td.dataset.label) td.dataset.label=heads[i]||''; if(td.textContent.trim().length>48) td.classList.add('wide'); }));
+  });
+}
+function fitTables(){
+  document.querySelectorAll('.tablewrap').forEach(w=>{
+    const t=w.querySelector('table'); if(!t) return;
+    const cols=t.querySelector('tr')?.children.length||1;
+    w.classList.remove('stack');
+    // stack when columns would average under ~110px, or the table still overflows
+    if(w.clientWidth < cols*110 || t.scrollWidth>w.clientWidth+1) w.classList.add('stack');
+  });
+}
+labelTables(); fitTables();
+new ResizeObserver(()=>fitTables()).observe(document.querySelector('main'));
+
+const links=[...document.querySelectorAll('nav a')];
+// nav: scroll explicitly (works even where hash navigation is intercepted), then update the URL
+document.querySelectorAll('nav a').forEach(a=>a.addEventListener('click',e=>{
+  const id=a.getAttribute('href').slice(1); const t=document.getElementById(id); if(!t) return;
+  e.preventDefault(); const smooth=!document.hidden && !matchMedia('(prefers-reduced-motion: reduce)').matches; t.scrollIntoView({behavior:smooth?'smooth':'instant',block:'start'}); history.replaceState(null,'','#'+id);
+  links.forEach(l=>l.classList.toggle('active',l===a)); const nav=a.parentElement; if(nav.scrollWidth>nav.clientWidth) nav.scrollTo({left:a.offsetLeft-nav.clientWidth/2+a.offsetWidth/2,behavior:'smooth'});
+}));
+// active nav
+const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting) links.forEach(l=>l.classList.toggle('active',l.getAttribute('href')==='#'+e.target.id)); }),{rootMargin:'-40% 0px -55% 0px'});
+document.querySelectorAll('h2[id]').forEach(h=>io.observe(h));
+</script>
+</body>
+</html>

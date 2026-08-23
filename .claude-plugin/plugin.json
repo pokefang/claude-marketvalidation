@@ -1,0 +1,11 @@
+{
+  "name": "marketvalidation",
+  "displayName": "Market Validation",
+  "description": "Audit a product idea, prototype, or shipped project against real market data. Produces an investor-grade, interactive HTML report: executive summary, TAM/SAM/SOM with a live model, competition and positioning map, GTM, growth levers, business model and operations calculator, risks and kill criteria, 90-day roadmap, sourced research. Blunt by design: no false optimism.",
+  "version": "1.0.0",
+  "author": { "name": "pokefang", "url": "https://github.com/pokefang" },
+  "homepage": "https://github.com/pokefang/claude-marketvalidation",
+  "repository": "https://github.com/pokefang/claude-marketvalidation",
+  "license": "MIT",
+  "keywords": ["market-research", "market-validation", "tam-sam-som", "competitive-analysis", "go-to-market", "business-model", "startup", "product-strategy", "skill"]
+}
