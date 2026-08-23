@@ -100,6 +100,11 @@
   .pill.low { color:var(--ok); border-color:color-mix(in srgb,var(--ok) 50%,transparent); background:color-mix(in srgb,var(--ok) 8%,transparent); }
   #detail { min-height:120px; font-size:13.5px; }
   #detail ul { padding-left:18px; margin:6px 0; }
+  /* Tooltips for jargon: dotted underline, explanation on hover or keyboard focus. Applied by JS from GLOSSARY. */
+  .tip { position:relative; text-decoration:underline dotted; text-decoration-color:var(--muted); text-underline-offset:3px; cursor:help; outline:none; }
+  .tip::after { content:attr(data-tip); position:absolute; left:0; bottom:calc(100% + 6px); z-index:20; width:max-content; max-width:min(320px,80vw); padding:8px 10px; border-radius:8px; background:var(--fg); color:var(--bg); font:400 12.5px/1.45 var(--font); letter-spacing:0; text-transform:none; white-space:normal; box-shadow:var(--shadow); opacity:0; pointer-events:none; transform:translateY(4px); transition:opacity .12s, transform .12s; }
+  .tip:hover::after, .tip:focus-visible::after, .tip:focus::after { opacity:1; transform:translateY(0); }
+  .tip.right::after { left:auto; right:0; }
   @media (max-width:900px) {
     .layout { grid-template-columns:1fr; }
     nav { position:sticky; top:0; z-index:10; height:auto; display:flex; align-items:center; gap:2px; overflow-x:auto; overflow-y:hidden; padding:8px 12px; border-right:0; border-bottom:1px solid var(--line); scrollbar-width:none; }
@@ -509,6 +514,58 @@ function fitTables(){
   });
 }
 labelTables(); fitTables();
+
+// ===== GLOSSARY TOOLTIPS (extend with every label, acronym and piece of jargon the report uses; keep entries plain English): plain-English explanations for labels and jargon. Applied to KPI labels, table headers, stacked-card labels and scenario names. =====
+const GLOSSARY = {
+  'TAM':'Total addressable market: annual revenue if every plausible buyer of this category paid the product\'s price.',
+  'SAM':'Serviceable addressable market: the part of TAM reachable with the current product, geography, platform and channels within about 18 months.',
+  'SOM':'Serviceable obtainable market: the part of SAM the company can realistically win in about 3 years. Shown as base, bear and bull cases.',
+  'Bottom-up':'Built from counts: buyer units x adoption ceiling x price. Preferred over analyst figures because every input is visible.',
+  'Top-down':'Taken from analyst market reports and narrowed to the product\'s job. Used as a cross-check.',
+  'MRR':'Monthly recurring revenue: subscription revenue per month at the current number of paying units.',
+  'ARR':'Annual recurring revenue: MRR x 12.',
+  'Payment fees':'Payment processing fees as a share of revenue.',
+  'Fixed':'Monthly costs that do not change with the number of users: infrastructure, tooling, insurance, compliance, people.',
+  'Net / month':'MRR minus payment fees minus fixed costs, before owner pay and tax.',
+  'Net margin':'Net per month as a share of MRR.',
+  'Replacement units / month':'Units that must be newly acquired each month just to stay flat, given planning churn.',
+  'Operator hrs / week':'Estimated operator hours per week for support plus maintenance at this size; growth work is on top.',
+  // Add the project's own unit labels, e.g. 'Solo subs':'...', 'Team seats':'...'
+  'Hobby':'A side project with a handful of paying users; the only size where fixed costs noticeably bite.',
+  'Ramen':'Ramen profitable (startup slang): revenue covers one founder\'s basic living costs and nothing more.',
+  'Break-even plus':'Comfortably past the common $10K MRR benchmark; fixed costs become noise.',
+  'Target, low':'Low end of the founder\'s stated revenue target.',
+  'Target, high':'High end of the founder\'s stated revenue target.',
+  'Base SOM (yr 3)':'The base-case year-3 revenue from the market model, translated into seats.',
+  'Bull SOM':'The bull-case year-3 revenue from the market model, translated into seats.',
+  'Share of SAM':'The fraction of the serviceable market the company captures by year 3.',
+  'Year-3 ARR':'Annual recurring revenue at the end of year three.',
+  'Threat':'How much this competitor can hurt the plan: High, Med or Low, with a one-line reason.',
+  'Category':'Direct (same job, same buyer), Adjacent (nearby job), Substitute (different way to get the job done), Status quo (doing nothing or the built-in option).',
+  'Funding / traction':'Money raised and public signals of customer adoption; third-party revenue figures are estimates.',
+  'Exploitable weakness':'A gap in the competitor that the product can credibly attack.',
+  'Multiplier':'The share of the previous figure that survives this filter; multipliers are multiplied together to get SAM.',
+  'CAC':'Customer acquisition cost: what it costs in marketing and sales to win one paying customer.',
+  'Expected CAC and payback':'Estimated cost to acquire one customer through this channel, and how many months of revenue it takes to earn it back.',
+  'Likelihood':'How likely the risk is to materialise in the next 2 years: Low, Med, High.',
+  'Impact':'How badly the thesis is hurt if it happens: Low, Med, High.',
+  'Tickets / month':'Expected support requests per month, modelled as a share of paying units.',
+  'Human support hours / week':'Support hours that still need a person after AI-first triage resolves about 60% of tickets.',
+  'Maintenance hours / week':'Fixed engineering upkeep: OS updates, model updates, security patches.',
+  'Paying units':'Total paid units across plans.',
+  'Plausible range':'The low and high values the evidence supports for this assumption.',
+  'Base SOM at low / high':'What the base-case SOM becomes if this one assumption is set to its low or high value, all else equal.',
+  'Done when':'The observable condition that marks the row complete.',
+};
+function applyGlossary(){
+  const wrap=(el)=>{ const k=el.textContent.trim(); const g=GLOSSARY[k]; if(!g||el.querySelector('.tip')) return; const sp=document.createElement('span'); sp.className='tip'; sp.tabIndex=0; sp.dataset.tip=g; while(el.firstChild) sp.appendChild(el.firstChild); el.appendChild(sp); };
+  document.querySelectorAll('.kpi .l, th, #scenTable td:first-child .cv, #scenTable td:first-child').forEach(wrap);
+  // stacked-card labels come from data-label; give those cells a title as a fallback tooltip
+  document.querySelectorAll('.tablewrap td[data-label]').forEach(td=>{ const g=GLOSSARY[td.dataset.label]; if(g) td.title=td.dataset.label+': '+g; });
+  // right-align tooltips near the right edge
+  document.querySelectorAll('.tip').forEach(t=>{ const r=t.getBoundingClientRect(); if(r.left>innerWidth*0.6) t.classList.add('right'); });
+}
+applyGlossary();
 new ResizeObserver(()=>fitTables()).observe(document.querySelector('main'));
 
 const links=[...document.querySelectorAll('nav a')];

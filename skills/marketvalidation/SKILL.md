@@ -192,6 +192,12 @@ index.html rules (the template already satisfies the structural ones):
 - Tables stack into labelled cards automatically when they do not fit; never let the
   page scroll sideways. Nav links scroll via JS (works in data: URL previews).
 - Sources: numbered, every `[n]` in prose anchors to `#s{n}`.
+- Tooltips: every label, acronym, scenario name and piece of jargon (TAM, SAM, SOM, MRR,
+  ARR, CAC, churn, scenario names like "Ramen", threat levels, filter multipliers) gets a
+  plain-English entry in the GLOSSARY object in the script; the template wraps matching
+  KPI labels, table headers and scenario names in a hover/focus tooltip. Add entries for
+  anything project-specific. A reader with no startup background must be able to read
+  the report without leaving it.
 
 ## Phase 9: Verify, then report
 
@@ -218,6 +224,7 @@ index.html rules (the template already satisfies the structural ones):
 - [ ] Cost structure, break-even, staffing, scenarios and calculator present and consistent with each other.
 - [ ] Kill criteria written, numeric, with the right framing (cash vs time).
 - [ ] Every section ends in a Takeaway; every h2 is a conclusion, not a label.
+- [ ] Every label, acronym and jargon term in KPI cards, table headers and scenario names has a GLOSSARY tooltip.
 - [ ] Sliders and calculator actually recompute; no console errors; no sideways scroll.
 - [ ] No em or en dashes anywhere in the output.
 - [ ] Verdict says something the founder might not want to hear.
